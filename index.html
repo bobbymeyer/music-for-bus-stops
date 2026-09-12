@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Music for Bus Stops</title>
+    <meta name="description" content="Algorithmic ambience on the cheap — an interactive p5.js sound piece." />
+    <link rel="stylesheet" href="sound.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        font-family: system-ui, sans-serif;
+        color: #000;
+        background: #fff;
+      }
+      .intro {
+        max-width: 600px;
+        margin: 0 auto 1rem;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/addons/p5.sound.min.js"></script>
+  </head>
+  <body>
+    <p class="intro">Click the album art to start generating. Click again to (gracefully) stop.</p>
+
+    <div id="song-container">
+      <div class="title-box">
+        <div class="title">AMBIENT <span>⬢</span></div>
+        <div class="subtitle">MUSIC FOR BUS STOPS</div>
+        <div class="name">BOOTLEGGED BY BOBBY MEYER</div>
+      </div>
+    </div>
+
+    <script src="sound.js"></script>
+  </body>
+</html>
