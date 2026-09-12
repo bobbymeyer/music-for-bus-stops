@@ -45,34 +45,59 @@ function toggleMusic() {
   }
 }
 
+// Always one voice going, up to three. The samples are trimmed to just their
+// sound, so the space between entries is made here, not baked into the files:
+// a spacious random gap while there's room, but when only one voice is left,
+// the next comes in just before that one ends, so the sound never drops out.
+const MAX_VOICES = 3;
+// A perfect fifth down (2/3), rather than a full octave (0.5): still a musical
+// interval, but it sits higher and clearer than the octave's mud. A fourth
+// (0.75) is milder still.
+const RATE = 2 / 3;
+
+// Wall-clock seconds until a sample finishes, given the playback rate.
+function remaining(sample) {
+  return (sample.duration() - sample.currentTime()) / RATE;
+}
+
+async function sleep(ms) {
+  const startedAt = Date.now();
+  while (playing && Date.now() - startedAt < ms) {
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+
 async function playMusic() {
   while (playing === true) {
-    // Remove any sounds that have finished playing.
     activeSounds = activeSounds.filter((sample) => sample.isPlaying());
-    // Cap concurrent samples at 3 — if three are already going, wait
-    // for one to end before adding another.
-    if (activeSounds.length < 3) {
+
+    if (activeSounds.length === 0) {
+      // Nothing going (just started, or everything ended at once): begin.
       playSample();
+      continue;
     }
-    let waitMs = random(1, 4) * 1000;
-    // Poll during the wait. Break out early when:
-    //   - everything's stopped → fill the silence immediately
-    //   - a slot freed at the 3-cap → eligible to add another sample
-    const startedAt = Date.now();
-    while (playing && Date.now() - startedAt < waitMs) {
-      await new Promise((r) => setTimeout(r, 100));
-      const before = activeSounds.length;
-      activeSounds = activeSounds.filter((sample) => sample.isPlaying());
-      if (activeSounds.length === 0) break;
-      if (before >= 3 && activeSounds.length < 3) break;
+
+    if (activeSounds.length < MAX_VOICES) {
+      let waitMs = random(3, 10) * 1000;
+      if (activeSounds.length === 1) {
+        // The last voice: bring the next in 0.25–1s before it ends — or
+        // sooner, if the gap above is shorter.
+        const bridgeMs = (remaining(activeSounds[0]) - random(0.25, 1)) * 1000;
+        waitMs = Math.min(waitMs, Math.max(0, bridgeMs));
+      }
+      await sleep(waitMs);
+      if (playing) playSample();
+    } else {
+      // At the cap: wait for a voice to free up, then re-decide.
+      await sleep(random(1, 3) * 1000);
     }
   }
 }
 
 function playSample() {
-  let sampleIndex = Math.floor(random(0, samples.length - 1));
+  let sampleIndex = Math.floor(random(0, samples.length));
   let sample = samples[sampleIndex];
-  sample.play(0, 0.5, 0.05, 0, sample.duration());
+  sample.play(0, RATE, 0.05, 0, sample.duration());
   activeSounds.push(sample);
 }
 
