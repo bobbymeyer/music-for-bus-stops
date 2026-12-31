@@ -4,7 +4,7 @@ algorithmic ambience on the cheap
 
 Bootlegged by Bobby Meyer, 2023.
 
-Open it at [bobbymeyer.com/posts/music-for-bus-stops](https://bobbymeyer.com/posts/music-for-bus-stops).
+Open it at [bobbymeyer.github.io/music-for-bus-stops](https://bobbymeyer.github.io/music-for-bus-stops/).
 
 ## docs
 
